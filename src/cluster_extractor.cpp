@@ -77,7 +77,7 @@ public:
         // setup extraction:
         pcl::EuclideanClusterExtraction<pcl::PointXYZ> ec;
         ec.setClusterTolerance (0.01); // cm
-        ec.setMinClusterSize (50);
+        ec.setMinClusterSize (130);
         ec.setMaxClusterSize (5000);
         ec.setInputCloud (cloud);
         // perform cluster extraction

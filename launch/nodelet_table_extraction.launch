@@ -41,12 +41,12 @@
     <node pkg="nodelet" type="nodelet" name="cropbox" args="load pcl/CropBox /pcl_manager" output="screen">
       <remap from="~input" to="/camera/depth/points" />
       <rosparam>
-        min_x: -0.75
-        max_x: 0.5
-        min_y: -0.6
-        max_y: 0.1
-        min_z: $(arg 0.1)
-        max_z: 2.0
+        min_x: -0.209
+        max_x: 0.14
+        min_y: -0.06
+        max_y: 0.23
+        min_z: 0.6
+        max_z: 1.1
       </rosparam>
     </node>
   </group>
@@ -71,14 +71,47 @@
        (available here:
        http://docs.pointclouds.org/1.7.0/model__types_8h_source.html). The `0`
        type corresponds to pcl::SACMODEL_PLANE. -->
-  <group ns="normal_segmentation">
+       
+       
+  <!--group ns="normal_segmentation">
     <node pkg="nodelet" type="nodelet" name="segmentation" args="load pcl/SACSegmentation /pcl_manager" output="screen">
       <remap from="~input" to="/cloud_downsampler/voxel/output" />
       <param name="model_type" value="0" type="int" />
       <param name="distance_threshold" value="0.02" type="double" />
     </node>
-  </group>
+  </group-->
 
+
+<group ns="normal_segmentation">
+  <node pkg="nodelet"
+        type="nodelet"
+        name="segmentation"
+        args="load pcl/SACSegmentation /pcl_manager"
+        output="screen">
+
+    <remap from="~input" to="/cloud_downsampler/voxel/output" />
+
+    <!-- 9 = SACMODEL_PERPENDICULAR_PLANE -->
+    <param name="model_type" value="9" type="int" />
+
+    <!-- 0 = RANSAC -->
+    <param name="method_type" value="0" type="int" />
+
+    <!-- 只找法向量接近 Y 軸的平面 -->
+    <rosparam param="axis">[0.0, 1.0, 0.0]</rosparam>
+
+    <!-- 約 20 度 -->
+    <param name="eps_angle" value="0.35" type="double" />
+
+    <!-- 點距離平面 1 cm 內視為 inlier -->
+    <param name="distance_threshold" value="0.01" type="double" />
+
+    <param name="max_iterations" value="500" type="int" />
+
+    <param name="optimize_coefficients" value="true" type="bool" />
+
+  </node>
+</group>
   <!-- extract indices... these two nodelets use the indices produced by the
        planar model extraction to build two new point clouds (the inliers and
        outliers of the model). The `~negative` private parameter in the second
@@ -155,6 +188,6 @@
 <arg unless="$(arg gl300)" name="gl" value="" />
   <!-- start rviz if vis arg is true -->
   <node pkg="rviz" type="rviz" respawn="false" name="rviz" if="$(arg vis)"
-        args="$(arg gl) -d $(find nodelet_pcl_demo)/launch/nodelet_demo.rviz" />
+        args="$(arg gl) -d $(find nodelet_pcl_demo)/launch/nodelet.rviz" />
 
 </launch>
